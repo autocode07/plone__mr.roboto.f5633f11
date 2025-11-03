@@ -453,53 +453,6 @@ class WarnTestsNeedToRun(PullRequestSubscriber):
 
 @subscriber(MergedPullRequest)
 class UpdateCoredevCheckouts(PullRequestSubscriber):
-    def run(self):
-        """Add package that got a pull request merged into checkouts.cfg
-
-        - only for packages that are part of Plone coredev.
-        - on all Plone coredev versions that track the branch that was
-        targeted by the pull request
-        """
-        # pull requests on buildout.coredev itself do not need any extra work
-        if self.repo_full_name == "plone/buildout.coredev":
-            return
-
-        if self.repo_name in IGNORE_NO_AUTO_CHECKOUT:
-            return
-
-        if self.pull_request_author in IGNORE_PR_AUTHORS:
-            self.log(
-                f"no commits on buildout.coredev as "
-                f"user {self.pull_request_author} is ignored"
-            )
-            return
-
-        plone_versions = plone_versions_targeted(
-            self.repo_full_name, self.target_branch, self.event.request
-        )
-        if not plone_versions:
-            self.log(
-                f"no plone coredev version tracks branch {self.target_branch} "
-                f"of {self.repo_name}, checkouts.cfg not updated"
-            )
-            return
-
-        checkouts = get_pickled_data(
-            self.event.request.registry.settings["checkouts_file"]
-        )
-        not_in_checkouts = [
-            version
-            for version in plone_versions
-            if self.repo_name not in checkouts[version]
-        ]
-        if not not_in_checkouts:
-            self.log(
-                f"is already on checkouts.cfg of all plone "
-                f"versions that it targets {plone_versions}"
-            )
-            return
-
-        self.add_pacakge_to_checkouts(not_in_checkouts)
 
     def add_pacakge_to_checkouts(self, versions):
         """Add package to checkouts.cfg on buildout.coredev plone version"""

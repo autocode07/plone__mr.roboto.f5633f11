@@ -167,6 +167,7 @@ class PullRequestSubscriber:
 
     @cached_property
     def pull_request(self):
+        """TODO: Implement this function"""
         return self.event.pull_request
 
     @cached_property

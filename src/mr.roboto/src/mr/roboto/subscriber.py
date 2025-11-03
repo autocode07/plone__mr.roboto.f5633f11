@@ -535,7 +535,7 @@ class UpdateCoredevCheckouts(PullRequestSubscriber):
         checkouts_cfg_file = repo.get_contents(filename, head_ref.object.sha)
         line = f"    {self.repo_name}\n"
         checkouts_content = checkouts_cfg_file.decoded_content.decode()
-        checkouts_new_data = checkouts_content + line
+        checkouts_new_data = line + checkouts_content
         latest_commit = repo.get_git_commit(head_ref.object.sha)
         base_tree = latest_commit.tree
         mode = [t.mode for t in base_tree.tree if t.path == filename]

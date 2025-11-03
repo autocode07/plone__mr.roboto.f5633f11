@@ -387,7 +387,7 @@ class WarnNoChangelogEntry(PullRequestSubscriber):
 
 
 @subscriber(NewPullRequest, UpdatedPullRequest)
-class WarnTestsNeedToRun(PullRequestSubscriber):
+class WarnTestsNeedToRun():
     def __init__(self, event):
         self.jenkins_pr_job_url = (
             "http://jenkins.plone.org/job/pull-request-{0}/build?delay=0sec"

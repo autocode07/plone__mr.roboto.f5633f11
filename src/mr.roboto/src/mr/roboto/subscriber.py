@@ -564,34 +564,14 @@ class UpdateCoredevCheckouts(PullRequestSubscriber):
 
 @subscriber(CommentOnPullRequest)
 class TriggerPullRequestJenkinsJobs:
-    def __init__(self, event):
-        self.event = event
 
-        self.run()
+    def _trigger_jobs(self, plone_versions):
+        settings = self.event.request.registry.settings
+        python_versions = settings["py_versions"]
 
-    @property
-    def short_url(self):
-        return shorten_comment_url(self.event.comment["html_url"])
-
-    def log(self, msg, level="info"):
-        if level == "warn":
-            logger.warning(f"COMMENT {self.short_url}: {msg}")
-            return
-        logger.info(f"COMMENT {self.short_url}: {msg}")
-
-    def run(self):
-        if self._should_trigger_jobs():
-            plone_versions = self._which_plone_versions()
-            self._trigger_jobs(plone_versions)
-
-    def _should_trigger_jobs(self):
-        pull_request_url = self.event.pull_request["html_url"]
-        repo_name = pull_request_url.split("/")[-3]
-        if repo_name in IGNORE_NO_TEST_NEEDED:
-            self.log("skip triggering jenkins jobs, repo is ignored")
-            return False
-
-        return "@jenkins-plone-org please run jobs" in self.event.comment["body"]
+        for plone in plone_versions:
+            for python in python_versions[plone]:
+                self._create_job(f"{plone}-{python}")
 
     def _which_plone_versions(self):
         response = requests.get(self.event.pull_request["url"])
@@ -619,13 +599,16 @@ class TriggerPullRequestJenkinsJobs:
 
         return plone_versions
 
-    def _trigger_jobs(self, plone_versions):
-        settings = self.event.request.registry.settings
-        python_versions = settings["py_versions"]
+    def log(self, msg, level="info"):
+        if level == "warn":
+            logger.warning(f"COMMENT {self.short_url}: {msg}")
+            return
+        logger.info(f"COMMENT {self.short_url}: {msg}")
 
-        for plone in plone_versions:
-            for python in python_versions[plone]:
-                self._create_job(f"{plone}-{python}")
+    def run(self):
+        if self._should_trigger_jobs():
+            plone_versions = self._which_plone_versions()
+            self._trigger_jobs(plone_versions)
 
     def _create_job(self, version):
         settings = self.event.request.registry.settings
@@ -639,6 +622,23 @@ class TriggerPullRequestJenkinsJobs:
             data={"PULL_REQUEST_URL": pull_request_url},
         )
         self.log(f"Triggered jenkins job for PR {version}.")
+
+    def _should_trigger_jobs(self):
+        pull_request_url = self.event.pull_request["html_url"]
+        repo_name = pull_request_url.split("/")[-3]
+        if repo_name in IGNORE_NO_TEST_NEEDED:
+            self.log("skip triggering jenkins jobs, repo is ignored")
+            return False
+
+        return "@jenkins-plone-org please run jobs" in self.event.comment["body"]
+    def __init__(self, event):
+        self.event = event
+
+        self.run()
+
+    @property
+    def short_url(self):
+        return shorten_comment_url(self.event.comment["html_url"])
 
 
 @subscriber(NewPullRequest)

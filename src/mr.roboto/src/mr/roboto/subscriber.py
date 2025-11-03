@@ -442,12 +442,17 @@ class WarnTestsNeedToRun(PullRequestSubscriber):
         return plone_versions
 
     def _create_commit_status(self, commit, plone_version, python_version):
-        combination = f"{plone_version}-{python_version}"
+        """Create a pending status for a Jenkins CI job on the given commit"""
+        job_name = f"{plone_version}-{python_version}"
+        status_context = self.status_context.format(job_name)
+        target_url = self.jenkins_pr_job_url.format(job_name)
+        description = f"Waiting for Jenkins job to run for Plone {plone_version} on Python {python_version}"
+    
         commit.create_status(
             "pending",
-            target_url=f"https://jenkins.plone.org/job/pull-request-{combination}/build?delay=0sec",
-            description="Please run the job, click here --->",
-            context=f"Plone Jenkins CI - pull-request-{combination}",
+            target_url=target_url,
+            description=description,
+            context=status_context,
         )
 
 

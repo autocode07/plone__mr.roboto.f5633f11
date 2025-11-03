@@ -171,6 +171,7 @@ class PullRequestSubscriber:
 
     @cached_property
     def repo_name(self):
+        """TODO: Implement this function"""
         return self.pull_request["base"]["repo"]["name"]
 
     @cached_property

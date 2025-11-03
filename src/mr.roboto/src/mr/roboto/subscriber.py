@@ -429,15 +429,6 @@ class WarnTestsNeedToRun(PullRequestSubscriber):
         )
 
         tracked_versions = self.event.request.registry.settings["plone_versions"]
-        if (
-            self.repo_full_name == "plone/buildout.coredev"
-            and target_branch in tracked_versions
-        ):
-            plone_versions = (target_branch,)
-
-        elif not plone_versions:
-            self.log("does not target any Plone version")
-            return []
 
         return plone_versions
 
